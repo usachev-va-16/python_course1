@@ -1,66 +1,62 @@
 import main_data as md
 
-# Базовые переменные
-balance = 0.0
-history = ""
+ops = []  # Список кортежей: [("income", 1000.0, "salary"), s...]
+cats = {"food": 0.0, "transport": 0.0, "salary": 0.0}  
+used_cats = {"food", "transport", "salary"}  
 
 print("-- Личный бюджет --")
 
 while True:
-    command_input = input("Введите команду(Введите show_help для помощи): ").strip().lower()
-    # прощаемся и закрываем программу
-    if command_input == "exit":
-        print("Программа завершена. До свидания!")
-        break
-            
-    # показываем сколько денег на счету прямо сейчас
-    elif command_input == "balance":
-        print("Текущий баланс:", balance)
-        continue
-            
-    # Выводим историю
-    elif command_input == "history":
-        if history == "":
-            print("История операций пуста.")
-        else:
-            print("--- История операций ---")
-            print(history, end="")
-            print("------------------------")
-        continue
-            
-    # команда пополнения баланса
-    elif command_input == ("add_income"):
-        summa = float(input("Введите сумму пополнения: "))
-        amount = md.add_income(balance, summa)
-
-        if amount != -1:
-            balance += amount
-            history += f"+ Доход: {summa} (Баланс: {balance})\n"
-            print("доход добавлен")
-        continue
-
-    # снятие денег с баланса
-    elif command_input == ("add_expense"):
-        summa = float(input("Введите сумму расхода: "))
-        amount = md.add_expense(balance, summa)
-
-        if amount != -1:
-            balance -= amount
-            history += f"- Расход: {summa} (Баланс: {balance})\n"
-            print("расход добавлен")    
-        continue
-
-    # команда помощи выводит все доступные функции
-    elif command_input == "show_help":
-        md.show_help()
-        continue
-
-    #рандомная подсказка по бюджету
-    elif command_input == "random_tip":
-        print(md.random_tip())
-        continue
-
+    print(f"\nТекущий баланс: {md.balance(ops)} руб.")
+    command = input("Введите команду (help, add_cat, income, expense, history, incomes, cats, random_tip, exit): ").strip().lower()
     
-    else:
-        print("Неизвестная команда. Попробуйте еще раз.")
-        continue
+    if command == "exit":
+        print("До свидания!")
+        break
+        
+    elif command == "help":
+        print("\nКоманды:\n> add_cat - создать категорию\n> income - доход\n> expense - расход\n> history - вся история" \
+        "\n> incomes - только суммы доходов\n> cats - расходы по категориям\n> random_tip - случайный совет по бюджету" \
+        "\n> exit - выход")
+        
+    elif command == "add_cat":
+        c_name = input("Название новой категории: ")
+        md.add_category(cats, used_cats, c_name)
+        
+    elif command == "income":
+        try:
+            amount = float(input("Сумма дохода: "))
+            cat = input("Категория дохода (например, salary): ")
+            if md.add_op(ops, cats, used_cats, "income", amount, cat):
+                print("Доход добавлен.")
+        except ValueError:
+            print("Ошибка: введите число.")
+            
+    elif command == "expense":
+        try:
+            amount = float(input("Сумма расхода: "))
+            cat = input("Категория расхода (например, food): ")
+            if md.add_op(ops, cats, used_cats, "expense", amount, cat):
+                print("Расход добавлен.")
+        except ValueError:
+            print("Ошибка: введите число.")
+            
+    elif command == "history":
+        if not ops:
+            print("История пуста.")
+        else:
+            print("--- История ---")
+            for record in md.history_generator(ops):
+                print(record)
+                
+    elif command == "incomes":
+        # Демонстрация работы генератора списков доходов
+        income_list = md.get_incomes(ops)
+        print(f"Список всех поступлений: {income_list}")
+                
+    elif command == "cats":
+        print("\n--- Расходы по категориям ---")
+        for c, total_spent in cats.items():
+            print(f"- {c}: {total_spent} руб.")
+    elif command == "random_tip":
+        print(md.random_tip())
